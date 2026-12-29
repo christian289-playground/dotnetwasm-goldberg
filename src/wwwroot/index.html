@@ -16,7 +16,10 @@
   <header id="topbar">
     <div class="bar-content">
       <a class="brand" href="https://christian289-playground.github.io/dotnetwasm-toy/" aria-label="WASM Lab 홈"><img src="./icon.svg" width="32" height="32" alt="">WASM Lab</a>
-      <a class="source" href="https://github.com/christian289-playground/dotnetwasm-goldberg" target="_blank" rel="noopener">GitHub ↗</a>
+      <nav>
+        <a class="source" href="#dev-notes">개발 노트</a>
+        <a class="source" href="https://github.com/christian289-playground/dotnetwasm-goldberg" target="_blank" rel="noopener">GitHub ↗</a>
+      </nav>
     </div>
   </header>
   <main>
@@ -103,6 +106,100 @@
         </div>
       </details>
     </div>
+
+    <section id="dev-notes" aria-labelledby="notes-title" tabindex="-1">
+      <h2 id="notes-title">개발 노트</h2>
+      <p class="lead"><strong>Three.js의 WebGLRenderer</strong>가 WebGL 2로 3D 장면을 그립니다. 부품의 움직임은 <strong>C#과 .NET 11 WebAssembly</strong>로 작업대 평면에서 계산합니다. 그래서 카메라를 돌려도 공이 굴러가는 경로는 달라지지 않습니다.</p>
+
+      <h3>기술별 역할과 소스 코드</h3>
+      <table>
+        <thead><tr><th scope="col">기술</th><th scope="col">맡은 일</th><th scope="col">코드</th></tr></thead>
+        <tbody>
+          <tr>
+            <th scope="row">Three.js 0.188.0</th>
+            <td>조명과 그림자, 카메라, 부품 선택, 화면 출력</td>
+            <td><a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/web/scene.js" target="_blank" rel="noopener">scene.js</a></td>
+          </tr>
+          <tr>
+            <th scope="row">C# · .NET 11 WebAssembly</th>
+            <td>충돌과 줄의 장력 계산, 설계 검사, 성공 판정과 채점</td>
+            <td>
+              <a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/src/Physics.cs" target="_blank" rel="noopener">Physics.cs</a>
+              <a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/src/Machine.cs" target="_blank" rel="noopener">Machine.cs</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">JavaScript · JSExport</th>
+            <td>사용자 입력 처리, C# 함수 호출, 계산 결과를 장면에 반영</td>
+            <td>
+              <a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/web/app.js" target="_blank" rel="noopener">app.js</a>
+              <a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/src/Goldberg.cs" target="_blank" rel="noopener">Goldberg.cs</a>
+            </td>
+          </tr>
+          <tr>
+            <th scope="row">Sculta WebAssembly</th>
+            <td>경사로, 레버, 도르래 바퀴, 도미노, 쇠블록, 튕김판 등의 입체 형상 생성</td>
+            <td><a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/web/parts.js" target="_blank" rel="noopener">parts.js</a></td>
+          </tr>
+          <tr>
+            <th scope="row">NVIDIA SimReady GLB</th>
+            <td>공, 양동이, 상자, 망치, 서랍장 모형</td>
+            <td><a href="https://github.com/christian289-playground/dotnetwasm-goldberg/tree/master/src/wwwroot/models" target="_blank" rel="noopener">모형 파일</a></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>한 프레임이 그려지는 순서</h3>
+      <ol class="flow">
+        <li><strong>시간 재기</strong>지난 시간과 재생 속도로 이번 프레임에 필요한 물리 계산 횟수를 정합니다.</li>
+        <li><strong>물리 계산</strong>한 단계는 1/240초입니다. 1배속에서 1/60초가 지났다면 <code>Goldberg.Step(4)</code>로 네 단계를 진행합니다.</li>
+        <li><strong>결과 전달</strong>C#이 진행 상태, 시간, 서랍이 열린 비율, 사건 수와 각 물체의 가로 위치·높이·각도를 숫자 배열 하나로 돌려줍니다.</li>
+        <li><strong>화면 출력</strong>Three.js가 물체를 옮기고 줄을 다시 이은 뒤 그립니다. 바뀐 것이 없으면 그리지 않습니다.</li>
+      </ol>
+
+      <div class="topics">
+        <article>
+          <h3>화면에서 부품을 어떻게 집을까?</h3>
+          <p>Three.js의 <code>Raycaster</code>로 카메라에서 포인터 방향으로 가상의 광선을 쏘아 부품을 고릅니다. 끄는 동안에는 광선이 작업대 평면과 만나는 점을 따라 부품을 옮깁니다. 손을 놓으면 C#이 새 배치를 검사합니다.</p>
+          <p>입체감은 실내 환경 조명과 2048×2048 그림자 맵으로 표현하고, 밝은 부분은 ACES 톤 매핑으로 조절합니다. 서랍 안의 조명은 서랍이 열리는 만큼 밝아집니다.</p>
+        </article>
+        <article>
+          <h3>어떤 부품을 직접 만들까?</h3>
+          <p>경사로 길이를 바꾸면 Sculta가 새 치수에 맞춰 판에 홈을 파고 난간과 고정 핀을 만듭니다. 이 형상을 GLB로 변환해 Three.js에 넘깁니다. 같은 종류와 치수의 부품을 더 놓으면 이미 만든 형상을 재사용합니다.</p>
+          <p>서랍장은 서랍이 따로 나뉜 SimReady 모형 <code>cabinet_file_d04</code>를 썼습니다. 위쪽 서랍만 본체에서 분리해 레일을 따라 움직입니다. 부품 목록의 그림도 같은 렌더러로 실제 모형을 찍어 만듭니다.</p>
+        </article>
+        <article>
+          <h3>양동이가 쇠블록을 받는 원리</h3>
+          <p>충돌을 계산할 때 공은 원 하나로, 양동이는 바닥과 양쪽 벽을 나타내는 다각형 세 개로 봅니다. 입구를 비워 두어 쇠블록이 안으로 떨어져 바닥을 누를 수 있습니다.</p>
+          <p>C#은 한 단계마다 충돌, 마찰, 반발, 회전축, 레일과 줄이 속도에 미치는 영향을 열 번 반복해 계산합니다. 줄은 팽팽할 때만 당깁니다. 양동이가 내려가면 줄이 서랍을 왼쪽으로 끕니다.</p>
+        </article>
+        <article>
+          <h3>서랍이 열려도 실패하는 이유</h3>
+          <p>공을 붙잡은 채 0.5초를 먼저 계산해 저절로 움직이는 부품을 찾습니다. 공을 놓은 뒤에는 각 부품을 무엇이 움직였는지 기록합니다.</p>
+          <p>서랍이 70% 이상 열리면 힘을 전달한 부품을 서랍부터 거슬러 올라갑니다. 출발점이 공이어야 성공입니다. 공중에 떠 있던 쇠블록이 혼자 떨어져 서랍을 열면 실패합니다. 연쇄 점수도 이 경로에서 공과 서랍장을 뺀 단계만 셉니다.</p>
+        </article>
+        <article>
+          <h3>저장과 공유</h3>
+          <p>설계는 브라우저에서 JSON 파일로 저장합니다. 공유 링크는 주소의 <code>#d=</code> 뒤에 설계 전체를 담습니다. 이 부분은 웹 서버에 전송되지 않지만 링크를 받은 사람은 설계를 열어 볼 수 있습니다.</p>
+          <p>파일이나 링크로 받은 설계도 C#이 부품 종류, 개수, 범위를 검사한 뒤에만 화면에 올립니다.</p>
+        </article>
+        <article>
+          <h3>빌드와 검사</h3>
+          <p>Blazor 없이 <code>Microsoft.NET.Sdk.WebAssembly</code>와 <code>JSExport</code>로 C# 함수를 JavaScript에 공개합니다. 브라우저 코드는 esbuild로 묶습니다. GitHub Pages에 맞춰 .NET은 단일 스레드로 실행합니다.</p>
+          <p>GitHub Actions가 Chrome에서 완성 예제 세 개를 실행하고, 망치를 빼면 연쇄가 끊기는지 검사합니다. 편집, 저장, 공유 검사까지 통과한 파일만 게시합니다.</p>
+        </article>
+      </div>
+
+      <h3>알려진 한계</h3>
+      <ul>
+        <li>부품은 작업대 평면에서만 움직입니다. 앞뒤로 넘어지거나 비틀리지 않습니다.</li>
+        <li>도르래 줄은 다른 부품을 통과합니다.</li>
+        <li>무게와 마찰은 놀이에 맞춘 값이라 실제 물체의 측정에 쓸 수 없습니다.</li>
+        <li>WebGL 2를 지원하는 브라우저가 필요합니다.</li>
+      </ul>
+      <p class="try-it"><strong>직접 확인하기</strong> ‘도미노에서 서랍까지’와 ‘고쳐 보세요: 사라진 망치’를 차례로 실행해 보세요. 힘의 전달 경로에서 망치를 뺐을 때 어느 부품까지 움직였는지 비교할 수 있습니다.</p>
+      <a href="#view">작업대로 돌아가기</a>
+    </section>
   </main>
   <footer class="credits">
     <span id="runtime"></span>

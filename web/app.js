@@ -16,6 +16,17 @@ const snap = v => Math.round(v * 20) / 20;
 const particle = word => (word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '을' : '를';
 const say = text => { $('note').textContent = text; };
 
+// 공유 설계가 주소의 # 부분을 쓰고 있으면 페이지 안에서 초점과 스크롤만 옮긴다.
+for (const link of document.querySelectorAll('a[href^="#"]')) {
+  link.onclick = e => {
+    if (!location.hash.startsWith('#d=') || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    const target = $(link.hash.slice(1));
+    target.focus({ preventScroll: true });
+    target.scrollIntoView();
+  };
+}
+
 // ── 설계 ──────────────────────────────────────────────────
 
 /** C#이 검사·보정한 설계만 화면에 올린다. 잘못된 설계면 이유를 던지고 지금 작업을 남긴다. */

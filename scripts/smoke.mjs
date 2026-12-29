@@ -122,5 +122,16 @@ await verify(async (page, checkPage) => {
   await checkPage();
   assert.equal(await text('count'), '2/40');
   assert.match(await text('note'), /공유받은 설계/);
+
+  // 개발 노트를 오가도 새로고침할 때 복원할 공유 주소가 사라지지 않는다.
+  await page.getByRole('link', { name: '개발 노트' }).click();
+  assert.equal(page.url(), link);
+  assert.ok(await page.getByRole('heading', { name: '개발 노트' }).evaluate(h => {
+    const box = h.getBoundingClientRect();
+    return box.top >= 0 && box.bottom <= innerHeight;
+  }));
+  await page.getByRole('link', { name: '작업대로 돌아가기' }).click();
+  assert.equal(page.url(), link);
+  assert.ok(await page.locator('#view').evaluate(view => document.activeElement === view));
   console.log(`✓ 기본 예제 ${time}, ${score}점 · 실패·재현·편집·저장·공유 확인`);
 });
