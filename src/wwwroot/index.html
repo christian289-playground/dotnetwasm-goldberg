@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="공 하나로 연쇄 작동을 일으켜 서랍을 여는 골드버그 장치 물리 퍼즐">
+  <title>골드버그 장치 · WASM Lab</title>
+  <link rel="icon" href="./icon.svg">
+  <link rel="stylesheet" href="./lab.css">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="preload" id="webassembly">
+  <script type="importmap"></script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body data-lab="goldberg" data-run="idle">
+  <header id="topbar">
+    <div class="bar-content">
+      <a class="brand" href="https://christian289-playground.github.io/dotnetwasm-toy/" aria-label="WASM Lab 홈"><img src="./icon.svg" width="32" height="32" alt="">WASM Lab</a>
+      <a class="source" href="https://github.com/christian289-playground/dotnetwasm-goldberg" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><h1>골드버그 장치</h1><p>공 하나를 놓아 연쇄 작동으로 서랍을 여세요. 부품은 끌어서 옮깁니다.</p></div>
+      <span id="status" role="status">불러오는 중…</span>
+    </div>
+
+    <div class="bench">
+      <section class="stage panel" aria-label="작업대">
+        <canvas id="view" tabindex="0" aria-label="골드버그 장치 작업대. 화살표로 선택한 부품을 옮기고 Q와 E로 돌립니다."></canvas>
+        <dl class="meters">
+          <div><dt>시간</dt><dd id="time">0.00초</dd></div>
+          <div><dt>작동한 부품</dt><dd id="acted">0</dd></div>
+          <div class="drawer"><dt>서랍</dt><dd id="open">0%</dd><progress id="open-bar" max="100" value="0" aria-label="서랍 열림"></progress></div>
+        </dl>
+        <div class="camera">
+          <button type="button" id="zoom-in" aria-label="확대">＋</button>
+          <button type="button" id="zoom-out" aria-label="축소">－</button>
+          <button type="button" id="home">전체 보기</button>
+        </div>
+        <section id="result" aria-live="polite" hidden>
+          <button type="button" id="dismiss" aria-label="결과 닫기">✕</button>
+          <h2 id="verdict"></h2>
+          <p id="reason"></p>
+          <dl id="score"></dl>
+        </section>
+        <div class="transport">
+          <button type="button" id="run" class="primary" disabled>공 놓기</button>
+          <button type="button" id="reset" disabled>리셋</button>
+          <label>속도 <input type="range" id="speed" min="0.25" max="2" step="0.25" value="1"><output id="speed-value">1×</output></label>
+          <label class="follow"><input type="checkbox" id="follow">따라가기</label>
+        </div>
+      </section>
+
+      <aside class="side panel">
+        <section>
+          <label for="example">예제</label>
+          <select id="example"></select>
+          <div class="pair files">
+            <button type="button" id="save">설계 저장</button>
+            <button type="button" id="open-file">불러오기</button>
+            <button type="button" id="share" class="wide">공유 링크 복사</button>
+          </div>
+          <input type="file" id="file" accept=".json,application/json" hidden>
+          <p id="note" class="hint" role="status"></p>
+        </section>
+        <section class="inspector">
+          <label for="part">선택한 부품</label>
+          <select id="part"></select>
+          <div class="pair">
+            <label>가로<input type="number" id="x" min="0" max="14" step="0.05"></label>
+            <label>높이<input type="number" id="y" min="0" max="8" step="0.05"></label>
+          </div>
+          <label id="turn-row" class="slide"><span>회전</span><output id="turn-value"></output><input type="range" id="turn" step="1"></label>
+          <label id="size-row" class="slide"><span id="size-name"></span><output id="size-value"></output><input type="range" id="size" step="0.05"></label>
+          <div class="pair">
+            <button type="button" id="copy">복제</button>
+            <button type="button" id="remove">삭제</button>
+            <button type="button" id="undo">되돌리기</button>
+            <button type="button" id="redo">다시 하기</button>
+          </div>
+          <ul id="issues"></ul>
+        </section>
+      </aside>
+
+      <section class="palette" aria-label="부품 추가">
+        <h2>부품 추가 <span id="count" class="muted"></span></h2>
+        <div id="palette"></div>
+      </section>
+
+      <section class="chain" aria-label="연쇄 기록">
+        <h2>힘의 전달 경로</h2>
+        <ol id="chain"></ol>
+      </section>
+
+      <details class="help">
+        <summary>조작법과 규칙</summary>
+        <div>
+          <p>부품을 끌면 옮겨지고, 빈 곳을 끌면 시점이 돌아갑니다. 휠이나 두 손가락으로 확대합니다. 키보드는 <kbd>Tab</kbd>으로 작업대에 들어간 뒤 <kbd>[</kbd> <kbd>]</kbd> 부품 선택, <kbd>←↑↓→</kbd> 이동, <kbd>Q</kbd> <kbd>E</kbd> 회전, <kbd>Delete</kbd> 삭제, <kbd>Space</kbd> 공 놓기, <kbd>R</kbd> 리셋입니다.</p>
+          <p>서랍은 도르래 줄로만 당겨집니다. 양동이에 0.6kg 넘게 담겨야 레일 마찰을 이깁니다. 망치는 걸쇠에 걸려 있다가 부딪히면 풀립니다. 공에서 시작한 힘이 서랍까지 이어져 70% 열리면 성공입니다.</p>
+          <p>점수 = 성공 1000 + 연쇄 단계 × 150 − 놓은 부품 × 30 − 초 × 20. 같은 설계는 항상 같은 결과를 냅니다.</p>
+          <p>작업대 평면에서 움직이는 2차원 강체 계산이며 1칸을 1m로 봅니다. 줄은 부품과 부딪히지 않고, 공기 저항과 재질은 단순화했습니다.</p>
+        </div>
+      </details>
+    </div>
+  </main>
+  <footer class="credits">
+    <span id="runtime"></span>
+    <span>모델: <a href="https://huggingface.co/datasets/nvidia/simready-assets">NVIDIA SimReady</a> · <a href="https://huggingface.co/datasets/codepawl/simready-glb">codepawl GLB 변환본</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="./credits.txt">모형 출처</a> · <a href="./licenses.txt">소프트웨어 라이선스</a></span>
+  </footer>
+</body>
+</html>

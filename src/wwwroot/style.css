@@ -1,0 +1,106 @@
+main { padding: 22px 0 48px; }
+main, .bar-content, .credits { width: min(calc(100% - 56px), 1440px); }
+.bar-content, #topbar { min-height: 60px; }
+.intro { margin-bottom: 16px; }
+.intro p { margin-top: 2px; }
+h2 { font-size: 15px; }
+
+.bench { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; }
+.stage { position: relative; overflow: hidden; height: clamp(400px, calc(100vh - 325px), 720px); background: #14161f; }
+#view { width: 100%; height: 100%; touch-action: none; cursor: grab; border-radius: inherit; }
+#view:focus-visible { outline-offset: -4px; }
+
+.meters { position: absolute; top: 14px; right: 14px; display: flex; gap: 22px; margin: 0; padding: 10px 16px; background: #14161fd9; border-radius: 12px; pointer-events: none; }
+.meters dt { color: var(--muted); font-size: 12px; }
+.meters dd { margin: 0; font: 600 19px/1.3 var(--mono); font-variant-numeric: tabular-nums; min-width: 4.2ch; }
+.drawer { width: 104px; }
+progress { display: block; appearance: none; width: 100%; height: 4px; margin-top: 3px; border: 0; border-radius: 2px; overflow: hidden; background: #3a3e4d; }
+progress::-webkit-progress-bar { background: #3a3e4d; }
+progress::-webkit-progress-value { background: var(--good); }
+progress::-moz-progress-bar { background: var(--good); }
+
+.camera { position: absolute; bottom: 14px; right: 14px; display: flex; gap: 6px; }
+.camera button { background: #14161fd9; min-width: 40px; padding: 8px 12px; }
+
+.transport { position: absolute; left: 14px; bottom: 14px; display: flex; align-items: center; gap: 10px; padding: 8px; background: #14161fe6; border-radius: 14px; }
+.transport button { min-height: 44px; white-space: nowrap; }
+#run { min-width: 112px; font-size: 16px; }
+.transport label { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+#speed { width: 96px; }
+#speed-value { font-family: var(--mono); min-width: 5ch; }
+.follow { padding-right: 8px; }
+
+#result { position: absolute; left: 14px; bottom: 88px; width: 290px; padding: 16px 18px; background: #1a1c24f2; border: 1px solid var(--line); border-radius: 14px; }
+#result h2 { font-size: 20px; margin-right: 34px; color: var(--bad); }
+[data-run=success] #result h2 { color: var(--good); }
+#result p { margin-top: 4px; font-size: 14px; }
+#dismiss { position: absolute; top: 8px; right: 8px; min-height: 36px; padding: 4px 10px; background: none; border-color: transparent; color: var(--muted); }
+#score { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 10px 0 0; font-size: 13px; color: var(--muted); }
+#score:empty { display: none; }
+#score dd { margin: 0; text-align: right; font-family: var(--mono); }
+#score .total { color: var(--text); font-size: 18px; font-weight: 700; padding-top: 5px; }
+
+.side { padding: 16px; display: flex; flex-direction: column; gap: 18px; grid-row: span 2; }
+.side section { display: grid; gap: 10px; }
+.side section > label:first-child { font-size: 14px; font-weight: 650; }
+.side select { width: 100%; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pair label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.pair input { width: 100%; color: var(--text); font-family: var(--mono); }
+.pair button { padding: 8px 6px; }
+.wide { grid-column: 1 / -1; }
+.slide { display: grid; grid-template-columns: 1fr auto; gap: 6px; font-size: 13px; color: var(--muted); }
+.slide output { font-family: var(--mono); color: var(--text); }
+.slide input { grid-column: 1 / -1; width: 100%; min-height: 24px; }
+#note:empty, #issues:empty { display: none; }
+#issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; color: var(--bad); }
+
+.palette h2, .chain h2 { margin-bottom: 8px; }
+.palette .muted { font-weight: 400; font-size: 13px; }
+#palette { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; }
+#palette button { flex-direction: column; gap: 0; padding: 4px 4px 8px; font-size: 13px; background: var(--panel); }
+#palette img { width: 100%; max-width: 104px; aspect-ratio: 4 / 3; object-fit: contain; }
+
+.chain { grid-column: 1 / -1; min-height: 78px; }
+#chain { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 6px; margin: 0; padding: 0; font-size: 13px; }
+#chain li { display: flex; align-items: center; gap: 6px; }
+#chain li + li::before { content: '→'; color: var(--muted); }
+#chain button { min-height: 34px; padding: 4px 11px; font-size: 13px; }
+#chain time { font-family: var(--mono); color: var(--muted); font-size: 12px; font-weight: 400; }
+#chain .goal button { border-color: var(--good); color: var(--good); }
+#chain .empty { color: var(--muted); }
+
+.help { grid-column: 1 / -1; font-size: 14px; }
+.help summary { cursor: pointer; font-weight: 650; width: fit-content; }
+.help p { margin-top: 10px; max-width: 80ch; color: #c9ccda; }
+
+@media (max-width: 1020px) {
+  .bench { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-row: auto; }
+  .palette { order: -1; }
+  .stage { order: -2; height: clamp(340px, 60vh, 560px); }
+  .side { display: grid; grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 660px) {
+  main { padding-top: 16px; }
+  main, .bar-content, .credits { width: calc(100% - 28px); }
+  .intro { margin-bottom: 12px; }
+  .stage { height: 410px; }
+  .side { grid-template-columns: minmax(0, 1fr); }
+  .meters { top: 8px; right: 8px; gap: 14px; padding: 7px 11px; }
+  .meters dd { font-size: 15px; }
+  .drawer { width: 60px; }
+  .camera { bottom: 78px; right: 8px; gap: 4px; }
+  #home { display: none; }
+  .camera button { padding: 6px; }
+  .transport { left: 8px; right: 8px; bottom: 8px; gap: 8px; justify-content: space-between; }
+  .transport label:not(.follow) { font-size: 0; gap: 4px; }
+  #speed { width: 46px; }
+  #speed-value { font-size: 12px; }
+  .follow { padding-right: 4px; gap: 5px; }
+  #run { min-width: 82px; padding: 8px 10px; }
+  .transport button { padding-inline: 11px; }
+  #result { left: 8px; right: 8px; bottom: 76px; width: auto; padding: 12px 14px; }
+  #score :not(.total) { display: none; }
+  #palette { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
