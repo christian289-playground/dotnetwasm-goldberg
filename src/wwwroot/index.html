@@ -109,7 +109,7 @@
 
     <section id="dev-notes" aria-labelledby="notes-title" tabindex="-1">
       <h2 id="notes-title">개발 노트</h2>
-      <p class="lead"><strong>Three.js의 WebGLRenderer</strong>가 WebGL 2로 3D 장면을 그립니다. 부품의 움직임은 <strong>C#과 .NET 11 WebAssembly</strong>로 작업대 평면에서 계산합니다. 그래서 카메라를 돌려도 공이 굴러가는 경로는 달라지지 않습니다.</p>
+      <p class="lead">작업대는 기본으로 <strong>Three.js</strong>가 그립니다. 제목 옆에서 <strong>Silk.NET</strong>을 고르면 C#이 같은 장면을 WebGL 2로 그립니다. 어느 쪽이든 부품의 움직임은 .NET 11 WebAssembly에서 같은 C# 코드로 계산하므로 공의 경로와 점수는 달라지지 않습니다.</p>
 
       <h3>기술별 역할과 소스 코드</h3>
       <table>
@@ -117,8 +117,16 @@
         <tbody>
           <tr>
             <th scope="row">Three.js 0.188.0</th>
-            <td>조명과 그림자, 카메라, 부품 선택, 화면 출력</td>
+            <td>기본 화면 출력, GLB 읽기, 카메라 조작, 부품 선택, 셰이더와 미리보기 생성</td>
             <td><a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/web/scene.js" target="_blank" rel="noopener">scene.js</a></td>
+          </tr>
+          <tr>
+            <th scope="row">C# · Silk.NET.OpenGLES</th>
+            <td>선택한 경우 작업대의 버퍼와 텍스처 관리, 그림자 맵 생성, 그리기 순서와 유니폼 설정, WebGL 2 호출</td>
+            <td>
+              <a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/silk/Frame.cs" target="_blank" rel="noopener">Frame.cs</a>
+              <a href="https://github.com/christian289-playground/dotnetwasm-goldberg/blob/master/silk/bridge.js" target="_blank" rel="noopener">bridge.js</a>
+            </td>
           </tr>
           <tr>
             <th scope="row">C# · .NET 11 WebAssembly</th>
@@ -154,10 +162,20 @@
         <li><strong>시간 재기</strong>지난 시간과 재생 속도로 이번 프레임에 필요한 물리 계산 횟수를 정합니다.</li>
         <li><strong>물리 계산</strong>한 단계는 1/240초입니다. 1배속에서 1/60초가 지났다면 <code>Goldberg.Step(4)</code>로 네 단계를 진행합니다.</li>
         <li><strong>결과 전달</strong>C#이 진행 상태, 시간, 서랍이 열린 비율, 사건 수와 각 물체의 가로 위치·높이·각도를 숫자 배열 하나로 돌려줍니다.</li>
-        <li><strong>화면 출력</strong>Three.js가 물체를 옮기고 줄을 다시 이은 뒤 그립니다. 바뀐 것이 없으면 그리지 않습니다.</li>
+        <li><strong>화면 출력</strong>물체의 위치와 도르래 줄을 갱신하면 선택한 렌더러가 장면을 그립니다. 바뀐 것이 없으면 다시 그리지 않습니다.</li>
       </ol>
 
       <div class="topics">
+        <article>
+          <h3>Silk.NET을 선택하면 무엇이 바뀔까?</h3>
+          <p>처음 선택할 때만 렌더링 전용 .NET 런타임을 포함해 약 3.5 MB를 더 내려받습니다. 불러오거나 그리는 도중 문제가 생기면 이유를 알리고 Three.js로 돌아갑니다.</p>
+          <p>Three.js가 준비한 장면을 프레임마다 한 번에 C#으로 넘깁니다. C#은 카메라에 보이는 부품을 골라 그릴 순서를 정하고, Silk.NET으로 그림자와 본 장면을 그립니다.</p>
+        </article>
+        <article>
+          <h3>두 화면은 왜 같아 보일까?</h3>
+          <p>두 렌더러 모두 Three.js가 완성한 GLSL 셰이더를 그대로 씁니다. 같은 빛과 재질로 도미노의 색과 쇠블록의 반사를 계산하는 코드입니다.</p>
+          <p>GLB 읽기와 시점 조작, 부품 선택은 계속 Three.js가 맡습니다. ‘부품 추가’ 목록의 작은 미리보기도 시작할 때 Three.js가 한 번 그립니다.</p>
+        </article>
         <article>
           <h3>화면에서 부품을 어떻게 집을까?</h3>
           <p>Three.js의 <code>Raycaster</code>로 카메라에서 포인터 방향으로 가상의 광선을 쏘아 부품을 고릅니다. 끄는 동안에는 광선이 작업대 평면과 만나는 점을 따라 부품을 옮깁니다. 손을 놓으면 C#이 새 배치를 검사합니다.</p>
@@ -166,7 +184,7 @@
         <article>
           <h3>어떤 부품을 직접 만들까?</h3>
           <p>경사로 길이를 바꾸면 Sculta가 새 치수에 맞춰 판에 홈을 파고 난간과 고정 핀을 만듭니다. 이 형상을 GLB로 변환해 Three.js에 넘깁니다. 같은 종류와 치수의 부품을 더 놓으면 이미 만든 형상을 재사용합니다.</p>
-          <p>서랍장은 서랍이 따로 나뉜 SimReady 모형 <code>cabinet_file_d04</code>를 썼습니다. 위쪽 서랍만 본체에서 분리해 레일을 따라 움직입니다. 부품 목록의 그림도 같은 렌더러로 실제 모형을 찍어 만듭니다.</p>
+          <p>서랍장은 서랍이 따로 나뉜 SimReady 모형 <code>cabinet_file_d04</code>를 썼습니다. 위쪽 서랍만 본체에서 분리해 레일을 따라 움직입니다.</p>
         </article>
         <article>
           <h3>양동이가 쇠블록을 받는 원리</h3>
@@ -186,7 +204,7 @@
         <article>
           <h3>빌드와 검사</h3>
           <p>Blazor 없이 <code>Microsoft.NET.Sdk.WebAssembly</code>와 <code>JSExport</code>로 C# 함수를 JavaScript에 공개합니다. 브라우저 코드는 esbuild로 묶습니다. GitHub Pages에 맞춰 .NET은 단일 스레드로 실행합니다.</p>
-          <p>GitHub Actions가 Chrome에서 완성 예제 세 개를 실행하고, 망치를 빼면 연쇄가 끊기는지 검사합니다. 편집, 저장, 공유 검사까지 통과한 파일만 게시합니다.</p>
+          <p>자동 검사는 공을 놓기 전의 작업대를 Three.js와 Silk.NET으로 각각 그려 픽셀을 비교합니다. 이어서 완성 예제 세 개와 망치를 뺀 실패 사례, 편집, 저장, 공유를 검사합니다. GitHub Actions는 검사를 통과한 파일만 게시합니다.</p>
         </article>
       </div>
 
