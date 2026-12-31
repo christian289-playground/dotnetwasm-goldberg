@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createSwitch } from '../silk/switch.js';
 import { model, part } from './lab.js';
 import { parts as scripts } from './parts.js';
 
@@ -9,6 +10,7 @@ const deg = Math.PI / 180;
 
 export async function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const output = createSwitch(renderer);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
   renderer.shadowMap.enabled = true;
@@ -247,6 +249,7 @@ export async function createScene(canvas) {
     camera.aspect = w / h; camera.updateProjectionMatrix();
     aim();
   };
+  output.mount(document.querySelector('.intro'), () => { dirty = true; });
   new ResizeObserver(resize).observe(canvas.parentElement);
   resize();
 
@@ -315,7 +318,7 @@ export async function createScene(canvas) {
     }
     if (!dirty) return;
     dirty = false;
-    renderer.render(scene, camera);
+    output.render(scene, camera);
   }
 
   return {
