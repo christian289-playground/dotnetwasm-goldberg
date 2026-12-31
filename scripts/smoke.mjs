@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { verify } from './browser.mjs';
+import { compareRenderers } from './renderers.mjs';
 
 await verify(async (page, checkPage) => {
+  await compareRenderers(page, '.stage');
   const text = id => page.textContent('#' + id);
   const run = async state => {
     await page.click('#run');
